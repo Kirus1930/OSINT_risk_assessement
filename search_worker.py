@@ -64,3 +64,28 @@ def run_search(usernames: list[str], timeout: float) -> dict:
         "statusCounts": status_counts,
         "siteCount": len(base_site_data),
     }
+
+
+def main() -> int:
+    try:
+        payload = json.load(sys.stdin)
+        usernames = payload.get("usernames", [])
+        timeout = float(payload.get("timeout", 15))
+        if not isinstance(usernames, list) or not usernames:
+            raise ValueError("At least one username is required")
+        if not 1 <= len(usernames) <= 5:
+            raise ValueError("A maximum of five usernames can be checked at once")
+        if not 1 <= timeout <= 60:
+            raise ValueError("Timeout must be between 1 and 60 seconds")
+        result = run_search(usernames, timeout)
+        json.dump(result, sys.stdout, ensure_ascii=False)
+        sys.stdout.write("\n")
+        return 0
+    except Exception as exc:
+        json.dump({"error": str(exc)}, sys.stdout, ensure_ascii=False)
+        sys.stdout.write("\n")
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
