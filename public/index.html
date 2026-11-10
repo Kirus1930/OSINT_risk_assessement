@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b33">
+  <title>Sherlock OSINT — цифровой след</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark"><span>⌕</span></div>
+        <div><strong>SHERLOCK</strong><small>OSINT WORKSPACE</small></div>
+      </div>
+      <div class="nav-label">РАБОЧАЯ ОБЛАСТЬ</div>
+      <nav class="navigation" aria-label="Основная навигация">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-icon">▦</span>Обзор</button>
+        <button class="nav-item" data-view="search"><span class="nav-icon">⌕</span>Новая проверка</button>
+        <button class="nav-item" data-view="history"><span class="nav-icon">◷</span>Журнал аудита</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-card">
+          <span class="privacy-icon">◈</span>
+          <strong>Приватная сессия</strong>
+          <p>Результаты проверок хранятся только в оперативной памяти.</p>
+        </div>
+        <div class="sidebar-foot"><span class="status-dot"></span> Локальный сервер</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="breadcrumb">Рабочая область <span>/</span> <strong id="topbar-title">Обзор</strong></div>
+        <div class="topbar-right"><span class="session-indicator"><i></i> Сессия активна</span><span class="avatar" id="operator-avatar">О</span></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="page-heading">
+          <div><div class="eyebrow">МОНИТОРИНГ ЦИФРОВОГО СЛЕДА</div><h1>Обзор системы</h1><p>Сводка проверок и оценки подтверждённых факторов риска в текущей сессии.</p></div>
+          <button class="button button-primary" data-go="search"><span>＋</span> Новая проверка</button>
+        </div>
+        <div class="notice notice-info"><span class="notice-symbol">i</span><div><strong>Данные текущей сессии</strong><p>Карточки проверок и найденные профили находятся только в памяти. При завершении сессии они удаляются. Журнал аудита хранится отдельно и не очищается вместе с результатами.</p></div></div>
+        <div class="stat-grid">
+          <article class="stat-card"><div class="stat-top"><span>Проверок в сессии</span><span class="stat-icon blue">⌕</span></div><strong id="stat-scans">0</strong><small>Текущая сессия</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Найдено профилей</span><span class="stat-icon violet">◎</span></div><strong id="stat-sources">0</strong><small>Только публичные совпадения</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Высокий / критический риск</span><span class="stat-icon orange">⚑</span></div><strong id="stat-high">0</strong><small>По отмеченным факторам</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Записей аудита</span><span class="stat-icon green">◷</span></div><strong id="stat-audit">—</strong><small>Постоянный журнал</small></article>
+        </div>
+
+        <div class="content-grid">
+          <article class="panel risk-panel">
+            <div class="panel-heading"><div><h2>Распределение уровня риска</h2><p>По проверкам текущей сессии</p></div><span class="panel-tag">ДИНАМИКА СЕССИИ</span></div>
+            <div class="chart-layout"><div class="donut-wrap"><canvas id="risk-chart" width="220" height="220" aria-label="Круговая диаграмма уровней риска"></canvas><div class="donut-center"><strong id="chart-total">0</strong><span>проверок</span></div></div><div class="chart-legend" id="chart-legend"></div></div>
+            <div class="chart-footnote">Уровень рассчитывается по подтверждённым признакам, отмеченным оператором. Количество найденных профилей показывается отдельно и само по себе не доказывает компрометацию.</div>
+          </article>
+          <article class="panel methodology-panel">
+            <div class="panel-heading"><div><h2>Шкала оценки риска</h2><p>Весовые коэффициенты из методологии проекта</p></div></div>
+            <div class="weight-list"><div><span class="weight-dot low"></span><span>Email в утечке без пароля</span><b>+1</b></div><div><span class="weight-dot medium"></span><span>Email в утечке с паролем</span><b>+5</b></div><div><span class="weight-dot critical"></span><span>Публикация внутренней информации</span><b>+10</b></div></div>
+            <div class="risk-levels"><span class="risk-pill low">0 · Низкий</span><span class="risk-pill medium">1–4 · Средний</span><span class="risk-pill high">5–9 · Высокий</span><span class="risk-pill critical">10+ · Критический</span></div>
+            <p class="muted-note">Sherlock автоматически ищет никнеймы и не проверяет базы утечек или содержание публикаций. Эти факторы отмечаются вручную только при наличии подтверждающего источника.</p>
+          </article>
+        </div>
+
+        <article class="panel table-panel"><div class="panel-heading"><div><h2>Проверки текущей сессии</h2><p>Результаты будут удалены после завершения сессии</p></div><button class="button button-quiet button-small" data-go="search">Все проверки <span>→</span></button></div><div class="table-scroll"><table><thead><tr><th>Дата и время</th><th>Идентификатор</th><th>Никнеймы</th><th>Профили</th><th>Риск</th><th></th></tr></thead><tbody id="scans-table"><tr><td colspan="6" class="empty-cell">В текущей сессии ещё нет проверок.</td></tr></tbody></table></div></article>
+      </section>
+
+      <section class="view" id="view-search">
+        <div class="page-heading"><div><div class="eyebrow">СБОР ОТКРЫТЫХ ДАННЫХ</div><h1>Новая проверка</h1><p>Введите идентификаторы для поиска публичных профилей с помощью Sherlock.</p></div></div>
+        <form id="search-form" class="search-layout">
+          <div class="form-column">
+            <article class="panel form-panel"><div class="form-section-title"><span class="step-number">01</span><div><h2>Данные проверяемого лица</h2><p>Эти поля сохраняются только в текущей сессии и не передаются поисковому модулю.</p></div></div>
+              <div class="field-grid"><label class="field"><span>ФИО</span><input name="fullName" type="text" maxlength="160" placeholder="Например, Иванов Иван Иванович"><small>Контекст проверки, не поисковый запрос Sherlock</small></label><label class="field"><span>Email</span><input name="email" type="email" maxlength="200" placeholder="user@example.com"><small>Не проверяется по базам утечек автоматически</small></label></div>
+            </article>
+            <article class="panel form-panel"><div class="form-section-title"><span class="step-number">02</span><div><h2>Параметры поиска</h2><p>Sherlock проверяет указанные никнеймы по списку поддерживаемых сайтов.</p></div></div>
+              <label class="field"><span>Никнеймы <em>*</em></span><textarea name="usernames" required rows="3" placeholder="Например: johndoe&#10;john_doe&#10;jdoe"></textarea><small>Один никнейм на строку. До 5 никнеймов за один запуск.</small></label>
+              <label class="field"><span>Известные ссылки на профили</span><textarea name="profileUrls" rows="2" placeholder="https://example.com/profile&#10;https://social.example/user"></textarea><small>Не проверяются автоматически; добавляются в отчёт как введённые вручную.</small></label>
+              <div class="field-grid"><label class="field"><span>Тайм-аут запроса, секунд</span><input name="timeout" type="number" min="1" max="60" value="15"></label><label class="field"><span>Оператор</span><input name="operator" type="text" maxlength="120" placeholder="Фамилия / идентификатор"></label></div>
+            </article>
+            <article class="panel form-panel"><div class="form-section-title"><span class="step-number">03</span><div><h2>Подтверждённые признаки риска</h2><p>Отметьте только признаки, для которых уже найден подтверждающий публичный источник.</p></div></div>
+              <div class="flag-list">
+                <label class="flag-option"><input type="checkbox" name="riskFlags" value="email_leak_no_password"><span class="custom-check"></span><span class="flag-copy"><strong>Email найден в утечке без пароля</strong><small>Весовой коэффициент: 1 балл</small></span><b>+1</b></label>
+                <label class="flag-option"><input type="checkbox" name="riskFlags" value="email_leak_with_password"><span class="custom-check"></span><span class="flag-copy"><strong>Email найден в утечке вместе с паролем</strong><small>Весовой коэффициент: 5 баллов</small></span><b>+5</b></label>
+                <label class="flag-option"><input type="checkbox" name="riskFlags" value="internal_information"><span class="custom-check"></span><span class="flag-copy"><strong>В открытом доступе обнаружена внутренняя информация</strong><small>Весовой коэффициент: 10 баллов</small></span><b>+10</b></label>
+              </div>
+              <div class="notice notice-warning compact"><span class="notice-symbol">!</span><p>Факторы риска не определяются автоматически движком Sherlock. Выбор фактора — результат ручной проверки оператора. Значения факторов хранятся только в памяти сессии.</p></div>
+            </article>
+            <div class="form-actions"><button type="button" class="button button-quiet" id="reset-form">Очистить форму</button><button type="submit" class="button button-primary" id="submit-search"><span>⌕</span> Запустить поиск</button></div>
+          </div>
+          <aside class="side-column"><article class="panel side-info"><div class="side-info-icon">◈</div><h3>Защита данных</h3><p>Данные проверяемого лица, результаты, источники и оценка риска хранятся в оперативной памяти сервера только в рамках текущей сессии.</p><div class="side-divider"></div><p><strong>Постоянно сохраняется только аудит:</strong> время, оператор, никнеймы запроса, тип действия и просмотренная ссылка.</p></article><article class="panel side-info"><h3>Что ищет Sherlock</h3><ul><li>Публичные аккаунты по никнейму</li><li>Ссылки на найденные профили</li><li>Статусы проверки сайтов</li></ul><p class="muted-note">ФИО и email сохраняются как контекст отчёта. Для их автоматической проверки нужны отдельные легальные источники и интеграции.</p></article></aside>
+        </form>
+        <div class="loading-panel panel" id="loading-panel" hidden><div class="spinner"></div><div><strong>Выполняется поиск</strong><p>Проверяются публичные сайты из набора Sherlock. Не закрывайте страницу до завершения проверки.</p></div></div>
+        <article class="panel report-panel" id="report-panel" hidden><div class="panel-heading"><div><div class="eyebrow">РЕЗУЛЬТАТЫ АНАЛИЗА</div><h2 id="report-title">Отчёт</h2><p id="report-subtitle"></p></div><div id="report-risk"></div></div><div class="report-kpis" id="report-kpis"></div><div class="table-scroll"><table><thead><tr><th>Источник</th><th>Никнейм</th><th>Статус</th><th>HTTP</th><th>Время, мс</th><th>Ссылка</th></tr></thead><tbody id="results-table"></tbody></table></div><div class="report-bottom"><span id="results-note"></span><button class="button button-quiet button-small" data-go="dashboard">К обзору →</button></div></article>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="page-heading"><div><div class="eyebrow">КОНТРОЛЬ ДОСТУПА</div><h1>Журнал аудита</h1><p>История запросов, открытий отчётов и переходов к источникам. Записи остаются после завершения сессии.</p></div><button class="button button-quiet" id="refresh-history">Обновить журнал ↻</button></div>
+        <div class="notice notice-success"><span class="notice-symbol">✓</span><div><strong>Постоянное хранение</strong><p>Журнал аудита отделён от временных результатов анализа. Очистка сессии не удаляет записи аудита.</p></div></div>
+        <article class="panel table-panel"><div class="panel-heading"><div><h2>События системы</h2><p>Последние 100 событий</p></div><span class="panel-tag">SQLITE · AUDIT_EVENTS</span></div><div class="table-scroll"><table><thead><tr><th>Дата и время</th><th>Оператор</th><th>Действие</th><th>Запрос</th><th>Источник</th><th>Ссылка</th></tr></thead><tbody id="history-table"><tr><td colspan="6" class="empty-cell">Загрузка журнала…</td></tr></tbody></table></div></article>
+        <article class="panel danger-zone"><div><h3>Очистка данных текущей сессии</h3><p>Удаляет все отчёты, профили и расчёты риска из оперативной памяти. История аудита останется доступной.</p></div><button class="button button-danger" id="clear-session">Очистить сессию</button></article>
+      </section>
+      <footer class="footer"><span>SHERLOCK OSINT WEB · Веб-интерфейс для открытых источников</span><span>Поиск не обходит настройки приватности</span></footer>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="confirm-modal" hidden><div class="modal"><div class="modal-icon">!</div><h2>Очистить текущую сессию?</h2><p>Результаты проверок, найденные профили и факторы риска будут удалены из оперативной памяти. Журнал аудита останется.</p><div class="modal-actions"><button class="button button-quiet" id="cancel-clear">Отмена</button><button class="button button-danger" id="confirm-clear">Очистить данные</button></div></div></div>
+</body>
+</html>
