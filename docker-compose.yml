@@ -1,0 +1,15 @@
+services:
+  sherlock-web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: sherlock-osint-web
+    ports:
+      - "8000:8000"
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8000
+      PYTHON: /opt/sherlock-venv/bin/python
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
