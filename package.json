@@ -1,0 +1,15 @@
+{
+  "name": "sherlock-osint-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Информационная система для оценки цифрового следа на базе Sherlock с веб-интерфейсом, временным хранением результатов и постоянным аудитом",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/web.test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
