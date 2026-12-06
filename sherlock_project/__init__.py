@@ -1,13 +1,21 @@
 """ Sherlock Module
 
-This module contains the main logic to search for usernames at social
-networks.
-
+This module contains the main logic to search for usernames at social networks.
 """
 
 from importlib.metadata import version as pkg_version, PackageNotFoundError
 import pathlib
-import tomli
+
+try:
+    import tomli
+except ModuleNotFoundError:
+    try:
+        import tomllib as tomli
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            "Sherlock requires 'tomli' on Python 3.10 and older. "
+            "Install project dependencies with: python -m pip install -r requirements-web.txt"
+        ) from exc
 
 
 def get_version() -> str:
