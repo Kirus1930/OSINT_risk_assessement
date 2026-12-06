@@ -1,4 +1,4 @@
-# Local Sherlock project
+# Local Sherlock project (dependencies from pyproject.toml)
 -e .
 
 # Sherlock runtime dependencies
