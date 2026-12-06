@@ -7,6 +7,8 @@ cd C:\...\OSINT_risk_assessement
 
 .\.venv\Scripts\Activate.ps1
 
+python -m pip install --upgrade pip
+
 python -m pip install -r requirements-web.txt
 ```
 
