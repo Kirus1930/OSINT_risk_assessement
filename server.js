@@ -12,7 +12,18 @@ const DATA_DIR = path.join(ROOT, 'data');
 const AUDIT_DB = process.env.AUDIT_DB_PATH || path.join(DATA_DIR, 'audit.sqlite3');
 const PORT = Number(process.env.PORT || 8000);
 const HOST = process.env.HOST || '0.0.0.0';
-const PYTHON = process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3');
+
+const VENV_PYTHON = process.platform === 'win32'
+  ? path.join(ROOT, '.venv', 'Scripts', 'python.exe')
+  : path.join(ROOT, '.venv', 'bin', 'python');
+
+const SYSTEM_PYTHON = process.platform === 'win32'
+  ? 'python'
+  : 'python3';
+
+const PYTHON = process.env.PYTHON ||
+  (fs.existsSync(VENV_PYTHON) ? VENV_PYTHON : SYSTEM_PYTHON);
+
 const MOCK_SEARCH = process.env.MOCK_SEARCH === '1';
 const SESSION_TTL_MS = 60 * 60 * 1000;
 const sessions = new Map();
