@@ -3,3 +3,34 @@
 @media(max-width:1100px){.main-content{padding:0 24px}.content-grid{grid-template-columns:1fr}.chart-layout{justify-content:flex-start}.search-layout{grid-template-columns:minmax(0,1fr) 220px}.stat-grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){.sidebar{width:66px;padding:18px 8px}.brand{padding:0 5px 32px}.brand>div:last-child,.nav-label,.nav-item:not(.active),.nav-item{font-size:0}.brand-mark{width:42px;height:42px}.nav-item{justify-content:center;padding:14px 0}.nav-icon{font-size:20px}.privacy-card{display:none}.sidebar-foot{font-size:0;padding:0 17px}.main-content{margin-left:66px;padding:0 15px}.topbar{height:60px}.view{padding-top:25px}.page-heading{align-items:flex-start;flex-direction:column}.page-heading h1{font-size:22px}.page-heading .button{align-self:flex-start}.search-layout{grid-template-columns:1fr}.side-column{grid-template-columns:1fr 1fr}.chart-layout{gap:16px;padding:0;flex-wrap:wrap}.donut-wrap{width:165px;height:165px;flex-basis:165px}.donut-wrap canvas{width:165px;height:165px}.footer{flex-direction:column;gap:5px}.danger-zone{align-items:flex-start;flex-direction:column}.breadcrumb{font-size:10px}.session-indicator{font-size:0}.session-indicator i{width:8px;height:8px}.stat-card{padding:13px}.stat-card>strong{font-size:22px}}
 @media(max-width:480px){.stat-grid{gap:9px}.stat-card{min-height:105px}.stat-top{font-size:9px}.stat-icon{width:24px;height:24px}.side-column{grid-template-columns:1fr}.field-grid{grid-template-columns:1fr}.panel{padding:15px}.chart-layout{justify-content:center}.chart-legend{min-width:150px}.report-kpis{grid-template-columns:1fr 1fr}.page-heading{margin-bottom:17px}.notice{padding:11px}.topbar-right{gap:8px}}
+
+/* Risk model UI */
+.model-formula{background:#f6f8fc;border:1px solid #e8edf5;border-radius:8px;padding:12px 13px;margin:2px 0 15px;color:#53627b}
+.model-formula strong{display:block;font:700 12px Manrope,sans-serif;color:#31415b;margin-bottom:5px}
+.model-formula p{margin:0;font-size:10px;line-height:1.55;color:#7f8ba0}
+.flag-list{display:grid;gap:17px}
+.flag-group{border:1px solid #edf0f5;border-radius:9px;padding:4px 12px 0;background:#fff}
+.flag-group h3{margin:10px 0 2px;color:#35445d;font:700 11px Manrope,sans-serif}
+.flag-option.risk-factor{display:grid;grid-template-columns:minmax(0,1fr) 190px;align-items:center;gap:14px;padding:12px 0;cursor:default}
+.flag-option.risk-factor .flag-copy{min-width:0}
+.flag-option.risk-factor .flag-copy strong{font-size:10px;line-height:1.45}
+.flag-option.risk-factor .flag-copy small{font-size:9px;line-height:1.45}
+.risk-confidence{width:100%;border:1px solid #dfe5ef;border-radius:7px;background:#fbfcfe;padding:8px 9px;color:#526078;font:500 10px 'DM Sans',sans-serif;outline:none}
+.risk-confidence:focus{border-color:#83a2ef;box-shadow:0 0 0 3px #edf3ff}
+.risk-model-hint{margin:0 0 11px;padding:10px 12px;border-left:3px solid #6f91e8;background:#f3f6fd;color:#64738d;font-size:10px;line-height:1.5}
+.risk-model-hint strong{color:#34445f}
+.risk-preview{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px 12px;align-items:center;margin-top:16px;padding:14px;border:1px solid #e5eaf3;border-radius:9px;background:#f9fbfe}
+.risk-preview>div{display:grid;gap:3px}
+.risk-preview>div span{color:#8290a5;font-size:9px}
+.risk-preview>div strong{color:#26354d;font:800 21px Manrope,sans-serif}
+.risk-preview>small{grid-column:1/-1;color:#8895a8;font-size:9px;line-height:1.5}
+.risk-breakdown{margin:0 0 16px;padding:14px 15px;border:1px solid #e9edf3;border-radius:9px;background:#fbfcfe}
+.risk-breakdown-heading,.risk-breakdown-total{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.risk-breakdown-heading{margin-bottom:8px}
+.risk-breakdown-heading strong{font:700 11px Manrope,sans-serif;color:#33435e}
+.risk-breakdown-heading span,.risk-breakdown-total span{font-size:9px;color:#8895a8}
+.risk-breakdown-row{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:8px 0;border-top:1px solid #edf0f5;color:#68768c;font-size:9px;line-height:1.45}
+.risk-breakdown-row b{white-space:nowrap;color:#52627b;font:700 10px Manrope,sans-serif}
+.risk-breakdown-total{border-top:1px solid #e5eaf2;margin-top:4px;padding-top:11px}
+.risk-breakdown-total strong{font:800 11px Manrope;color:#2c3b55}
+@media(max-width:600px){.flag-option.risk-factor{grid-template-columns:1fr;gap:8px}.risk-confidence{max-width:none}.risk-breakdown-row{flex-direction:column;gap:3px}}
