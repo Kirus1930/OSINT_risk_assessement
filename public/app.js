@@ -33,6 +33,47 @@ function formatDate(value) {
   return new Intl.DateTimeFormat('ru-RU', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(value));
 }
 
+function classifyRisk(score) {
+  if (score >= 31) return 'Критический';
+  if (score >= 16) return 'Высокий';
+  if (score >= 6) return 'Средний';
+  return 'Низкий';
+}
+
+function collectRiskFactors() {
+  return $$('.risk-confidence').map(select => ({
+    key: select.dataset.riskKey,
+    confidence: Number(select.value),
+  })).filter(item => item.confidence > 0);
+}
+
+function calculateRiskPreview() {
+  const selected = $$('.risk-confidence').filter(select => Number(select.value) > 0);
+  const rawScore = selected.reduce((sum, select) => {
+    return sum + Number(select.dataset.impact) * Number(select.dataset.exposure) * Number(select.value);
+  }, 0);
+  const score = Math.min(100, Math.round(rawScore));
+  return {
+    score,
+    rawScore: Number(rawScore.toFixed(2)),
+    level: classifyRisk(score),
+    selectedCount: selected.length,
+    confirmedCount: selected.filter(select => Number(select.value) === 1).length,
+    indirectCount: selected.filter(select => Number(select.value) === 0.5).length,
+  };
+}
+
+function updateRiskPreview() {
+  const preview = calculateRiskPreview();
+  const badge = $('#risk-preview-level');
+  $('#risk-preview-score').textContent = `${preview.score} / 100`;
+  badge.textContent = `${preview.level} риск`;
+  badge.className = `risk-badge ${levelClass[preview.level]}`;
+  $('#risk-preview-detail').textContent = preview.selectedCount
+    ? `Факторов: ${preview.selectedCount}; подтверждено: ${preview.confirmedCount}; косвенно: ${preview.indirectCount}. Сумма до ограничения: ${preview.rawScore}.`
+    : 'Факторы риска не выбраны. Текущая оценка — 0 баллов.';
+}
+
 function showView(name) {
   $$('.view').forEach(view => view.classList.toggle('active', view.id === `view-${name}`));
   $$('.nav-item').forEach(button => button.classList.toggle('active', button.dataset.view === name));
@@ -100,7 +141,14 @@ function renderReport(scan) {
   $('#report-panel').hidden = false;
   $('#report-title').textContent = scan.fullName || scan.usernames.join(', ');
   $('#report-subtitle').textContent = `Проверка ${formatDate(scan.createdAt)} · ${scan.operator ? `Оператор: ${scan.operator}` : 'Оператор не указан'}${scan.email ? ` · ${scan.email}` : ''}`;
-  $('#report-risk').innerHTML = `<span class="risk-badge ${levelClass[scan.risk.level]}">${escapeHtml(scan.risk.level)} риск · ${scan.risk.score} балл.</span>`;
+  $('#report-risk').innerHTML = `<span class="risk-badge ${levelClass[scan.risk.level]}">${escapeHtml(scan.risk.level)} риск · ${scan.risk.score} / 100</span>`;
+  const breakdown = $('#report-risk-breakdown');
+  if (scan.risk.flags.length) {
+    const rows = scan.risk.flags.map(flag => `<div class="risk-breakdown-row"><span>${escapeHtml(flag.label)}</span><b>${flag.impact} × ${flag.exposure} × ${String(flag.confidence).replace('.', ',')} = ${String(flag.points).replace('.', ',')}</b></div>`).join('');
+    breakdown.innerHTML = `<div class="risk-breakdown-heading"><strong>Расчёт оценки риска</strong><span>R = min(100; round(Σ(I × E × C)))</span></div>${rows}<div class="risk-breakdown-total"><span>Сумма до ограничения: ${String(scan.risk.uncappedScore ?? scan.risk.score).replace('.', ',')}</span><strong>Итог: ${scan.risk.score} / 100 · ${escapeHtml(scan.risk.level)}</strong></div>`;
+  } else {
+    breakdown.innerHTML = '<div class="risk-breakdown-heading"><strong>Расчёт оценки риска</strong><span>Факторы риска не выбраны · 0 / 100</span></div>';
+  }
   const automaticSources = scan.sources.filter(source => source.type === 'sherlock').length;
   const manualSources = scan.sources.filter(source => source.type === 'manual').length;
   $('#report-kpis').innerHTML = `<div class="report-kpi"><span>Найдено профилей Sherlock</span><b>${automaticSources}</b></div><div class="report-kpi"><span>Проверено запросов к сайтам</span><b>${scan.checkedTotal}</b></div><div class="report-kpi"><span>Ссылок добавлено вручную</span><b>${manualSources}</b></div><div class="report-kpi"><span>Подтверждённых факторов риска</span><b>${scan.risk.flags.length}</b></div>`;
@@ -117,8 +165,10 @@ function renderReport(scan) {
       <td><a class="external-link" href="/source/${encodeURIComponent(scan.id)}/${index}" target="_blank" rel="noopener noreferrer">Открыть источник ↗</a></td>
     </tr>`).join('');
   }
-  const factorText = scan.risk.flags.length ? scan.risk.flags.map(flag => `${flag.label} (+${flag.score})`).join('; ') : 'Подтверждённые факторы риска не отмечены.';
-  $('#results-note').textContent = `${factorText} · Найденные профили — показатель цифрового следа, а не подтверждение компрометации.`;
+  const factorText = scan.risk.flags.length
+    ? scan.risk.flags.map(flag => `${flag.label} (I=${flag.impact}, E=${flag.exposure}, C=${String(flag.confidence).replace('.', ',')}: ${String(flag.points).replace('.', ',')} балла)`).join('; ')
+    : 'Факторы риска не отмечены.';
+  $('#results-note').textContent = `${factorText} · Найденные профили сами по себе не доказывают компрометацию.`;
   $('#report-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
@@ -161,6 +211,9 @@ document.addEventListener('click', event => {
   if (button) openScan(button.dataset.openScan);
 });
 
+$$('.risk-confidence').forEach(select => select.addEventListener('change', updateRiskPreview));
+updateRiskPreview();
+
 $('#search-form').addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.currentTarget;
@@ -172,7 +225,7 @@ $('#search-form').addEventListener('submit', async event => {
     profileUrls: data.get('profileUrls'),
     timeout: Number(data.get('timeout')),
     operator: data.get('operator'),
-    riskFlags: $$('input[name="riskFlags"]:checked', form).map(input => input.value),
+    riskFactors: collectRiskFactors(),
   };
   activeOperator = String(body.operator || '');
   $('#operator-avatar').textContent = activeOperator ? activeOperator.trim()[0].toUpperCase() : 'О';
@@ -197,6 +250,7 @@ $('#search-form').addEventListener('submit', async event => {
 
 $('#reset-form').addEventListener('click', () => {
   $('#search-form').reset();
+  updateRiskPreview();
   $('#report-panel').hidden = true;
 });
 $('#refresh-history').addEventListener('click', refreshHistory);
@@ -208,6 +262,7 @@ $('#confirm-clear').addEventListener('click', async () => {
     $('#confirm-modal').hidden = true;
     $('#report-panel').hidden = true;
     $('#search-form').reset();
+    updateRiskPreview();
     $('#report-title').textContent = 'Отчёт';
     $('#report-subtitle').textContent = '';
     $('#report-risk').innerHTML = '';
