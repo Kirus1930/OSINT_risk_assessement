@@ -53,13 +53,16 @@ test('session results are ephemeral while audit history persists', async t => {
       email: 'temporary@example.test',
       usernames: 'alice_test',
       operator: 'tester',
-      riskFlags: ['email_leak_with_password'],
+      riskFactors: [{ key: 'email_leak_with_password', confidence: 1 }],
       profileUrls: [],
     }),
   });
   assert.equal(search.response.status, 200);
-  assert.equal(search.data.risk.score, 5);
+  assert.equal(search.data.risk.score, 16);
   assert.equal(search.data.risk.level, 'Высокий');
+  assert.equal(search.data.risk.flags[0].impact, 4);
+  assert.equal(search.data.risk.flags[0].exposure, 4);
+  assert.equal(search.data.risk.flags[0].confidence, 1);
   assert.equal(search.data.sources.length, 1);
   const scanId = search.data.id;
 
