@@ -28,11 +28,37 @@ const MOCK_SEARCH = process.env.MOCK_SEARCH === '1';
 const SESSION_TTL_MS = 60 * 60 * 1000;
 const sessions = new Map();
 
+// Экспертная модель риска: R_i = I_i * E_i * C_i.
+// I — возможное влияние (1..5), E — доступность/пригодность информации (1..5),
+// C — достоверность подтверждения (0, 0.5 или 1).
 const RISK_FLAGS = {
-  email_leak_no_password: { label: 'Email обнаружен в утечке без пароля', score: 1 },
-  email_leak_with_password: { label: 'Email обнаружен в утечке вместе с паролем', score: 5 },
-  internal_information: { label: 'Публично раскрыта внутренняя информация', score: 10 },
+  email_public: { label: 'Корпоративный email опубликован в открытом доступе', impact: 2, exposure: 1 },
+  email_leak_no_password: { label: 'Email обнаружен в подтверждённой утечке без пароля', impact: 3, exposure: 3 },
+  email_leak_with_password: { label: 'Email и соответствующий пароль или хеш обнаружены в утечке', impact: 4, exposure: 4 },
+  active_credential_exposed: { label: 'Подтверждено раскрытие действующего пароля, API-ключа или токена', impact: 5, exposure: 5 },
+  role_department_contacts_public: { label: 'Публично раскрыты должность, подразделение, руководитель или рабочие контакты', impact: 2, exposure: 3 },
+  internal_processes_public: { label: 'Опубликованы внутренние рабочие процессы, инструкции или порядок взаимодействия с подрядчиками', impact: 3, exposure: 4 },
+  technology_stack_public: { label: 'Раскрыты используемые организацией программные продукты, технологии или их версии', impact: 3, exposure: 3 },
+  internal_infrastructure_public: { label: 'В открытом доступе обнаружены внутренние адреса систем, IP-адреса, серверы или конфигурации', impact: 4, exposure: 4 },
+  project_schedule_public: { label: 'Опубликованы сведения о текущих проектах, сроках, встречах или рабочем графике', impact: 3, exposure: 4 },
+  precise_location_public: { label: 'Опубликованы точная геолокация или регулярные маршруты передвижения', impact: 3, exposure: 4 },
+  metadata_exposure: { label: 'Метаданные файлов раскрывают автора, местоположение или внутреннюю информацию', impact: 2, exposure: 3 },
+  personal_data_combination: { label: 'Совокупность персональных сведений помогает подтвердить личность или подготовить социальную инженерию', impact: 3, exposure: 4 },
+  cross_account_linking: { label: 'Одинаковый никнейм позволяет связать личные и рабочие аккаунты', impact: 2, exposure: 4 },
+  impersonation_profile: { label: 'Обнаружен поддельный профиль, выдающий себя за сотрудника или организацию', impact: 4, exposure: 4 },
+  targeted_phishing_context: { label: 'Открытые сведения позволяют подготовить убедительный сценарий целевого фишинга', impact: 3, exposure: 4 },
 };
+
+const LEGACY_RISK_FLAGS = {
+  internal_information: 'internal_infrastructure_public',
+};
+
+function classifyRisk(score) {
+  if (score >= 31) return 'Критический';
+  if (score >= 16) return 'Высокий';
+  if (score >= 6) return 'Средний';
+  return 'Низкий';
+}
 
 function sendJson(res, status, value) {
   const body = JSON.stringify(value);
@@ -126,15 +152,51 @@ async function history(limit = 100) {
   return runPython('audit_store.py', { operation: 'list', dbPath: AUDIT_DB, limit }, 15000);
 }
 
-function getRisk(flags) {
-  const selected = [...new Set(Array.isArray(flags) ? flags : [])].filter(key => RISK_FLAGS[key]);
-  const details = selected.map(key => ({ key, label: RISK_FLAGS[key].label, score: RISK_FLAGS[key].score }));
-  const score = details.reduce((sum, item) => sum + item.score, 0);
-  let level = 'Низкий';
-  if (score >= 10) level = 'Критический';
-  else if (score >= 5) level = 'Высокий';
-  else if (score >= 1) level = 'Средний';
-  return { score, level, flags: details };
+function getRisk(input) {
+  // Поддерживается прежний формат riskFlags: ['email_leak_no_password'].
+  // Новый формат: riskFactors: [{ key, confidence }].
+  const entries = Array.isArray(input) ? input : [];
+  const selected = new Map();
+  for (const entry of entries) {
+    const rawKey = typeof entry === 'string' ? entry : entry && entry.key;
+    const key = LEGACY_RISK_FLAGS[rawKey] || rawKey;
+    if (!RISK_FLAGS[key]) continue;
+    const confidence = typeof entry === 'string'
+      ? 1
+      : Number(entry.confidence);
+    if (![0, 0.5, 1].includes(confidence)) {
+      throw new Error(`Недопустимый коэффициент достоверности для фактора: ${key}`);
+    }
+    if (confidence === 0) continue;
+    // Один тип фактора учитывается один раз; при дублировании берётся более высокий C.
+    selected.set(key, Math.max(selected.get(key) || 0, confidence));
+  }
+
+  const details = [...selected.entries()].map(([key, confidence]) => {
+    const factor = RISK_FLAGS[key];
+    const weight = factor.impact * factor.exposure;
+    const points = Number((weight * confidence).toFixed(2));
+    return {
+      key,
+      label: factor.label,
+      impact: factor.impact,
+      exposure: factor.exposure,
+      weight,
+      confidence,
+      points,
+      score: points,
+    };
+  });
+
+  const uncappedScore = Number(details.reduce((sum, item) => sum + item.points, 0).toFixed(2));
+  const score = Math.min(100, Math.round(uncappedScore));
+  return {
+    score,
+    uncappedScore,
+    level: classifyRisk(score),
+    formula: 'R = min(100, round(Σ(I × E × C)))',
+    flags: details,
+  };
 }
 
 function validateUsernames(value) {
@@ -220,7 +282,7 @@ async function handleApi(req, res, url) {
     const timeout = requestedTimeout;
     const operator = String(body.operator || '').trim().slice(0, 120);
     session.operator = operator;
-    const risk = getRisk(body.riskFlags);
+    const risk = getRisk(Array.isArray(body.riskFactors) ? body.riskFactors : body.riskFlags);
     const fullName = String(body.fullName || '').trim().slice(0, 160);
     const email = String(body.email || '').trim().slice(0, 200);
 
@@ -400,4 +462,4 @@ if (require.main === module) {
   process.on('SIGTERM', shutdown);
 }
 
-module.exports = { createServer, getRisk, validateUsernames, validateUrls };
+module.exports = { createServer, getRisk, classifyRisk, RISK_FLAGS, validateUsernames, validateUrls };
