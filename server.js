@@ -28,7 +28,7 @@ const MOCK_SEARCH = process.env.MOCK_SEARCH === '1';
 const SESSION_TTL_MS = 60 * 60 * 1000;
 const sessions = new Map();
 
-// Экспертная модель риска: R_i = I_i * E_i * C_i.
+// Модель расчёта риска: R_i = I_i * E_i * C_i.
 // I - возможное влияние (1..5), E - доступность/пригодность информации (1..5), C - достоверность подтверждения (0, 0.5 или 1).
 const RISK_FLAGS = {
   email_public: { label: 'Корпоративный email опубликован в открытом доступе', impact: 2, exposure: 1 },
