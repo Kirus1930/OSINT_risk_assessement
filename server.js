@@ -194,7 +194,7 @@ function getRisk(input) {
     score,
     uncappedScore,
     level: classifyRisk(score),
-    formula: 'R = min(100, round(Σ(I × E × C)))',
+    formula: 'R = min(100, round(Σ(I * E * C)))',
     flags: details,
   };
 }
