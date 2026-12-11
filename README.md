@@ -3,6 +3,34 @@
 
 **Данная информационная система не имеет возможности обхода настроек приватности! Поиск производится исключительно по открытым источникам информации!**
 
+### Структура проекта
+OSINT_risk_assessement/
+├── server.js                 # HTTP-сервер и API
+├── package.json              # Команды Node.js
+├── requirements-web.txt      # Зависимости Python
+├── pyproject.toml             # Метаданные и зависимости Sherlock
+├── search_worker.py          # Адаптер поиска
+├── audit_store.py            # Работа с SQLite
+├── start-web.ps1             # Запуск Windows
+├── start-web.sh              # Запуск Linux/macOS
+├── Dockerfile.web             # Docker-образ
+├── docker-compose.yml         # Конфигурация контейнера
+├── public/
+│   ├── index.html             # Разметка интерфейса
+│   ├── app.js                 # Клиентская логика
+│   └── style.css              # Стили
+├── sherlock_project/          # Движок Sherlock
+│   ├── sherlock.py
+│   ├── sites.py
+│   ├── result.py
+│   ├── notify.py
+│   └── resources/data.json    # Список площадок
+├── tests/
+│   ├── risk.test.js
+│   └── web.test.js
+└── data/
+    └── audit.sqlite3          # SQLite-аудит
+
 ### Установка зависимостей
 На Windows:
 
